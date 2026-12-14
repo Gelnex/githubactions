@@ -1,0 +1,52 @@
+name: Exercice 4 - Les variables
+
+on:
+  workflow_dispatch:
+    inputs:
+      prenom:
+        description: "Votre prénom"
+        required: true
+        default: "Alice"
+
+# 1. Variable globale (accessible dans tous les jobs)
+env:
+  APP_NAME: "mon-app"
+
+jobs:
+  demo-variables:
+    runs-on: ubuntu-latest
+
+    # 2. Variable de job (accessible dans toutes les steps de ce job)
+    env:
+      ENVIRONMENT: "staging"
+
+    steps:
+      # 3. Variables d'environnement (globale, job, step) + input
+      - name: Afficher les variables statiques
+        env:
+          STEP_MSG: "Bonjour depuis la step"
+          USER_INPUT: ${{ inputs.prenom }}
+        run: |
+          echo "App : $APP_NAME"
+          echo "Environnement : $ENVIRONMENT"
+          echo "Message : $STEP_MSG"
+          echo "Prénom saisi : $USER_INPUT"
+
+      # 4. Variables intégrées GitHub et variables de dépôt (vars)
+      - name: Afficher les variables GitHub et vars
+        env:
+          REPO_VAR: ${{ vars.MA_VARIABLE || 'valeur_par_defaut' }}
+        run: |
+          echo "Déclenché par : $GITHUB_ACTOR"
+          echo "Branche : $GITHUB_REF_NAME"
+          echo "Variable de dépôt (vars) : $REPO_VAR"
+
+      # 5. Définir une variable dynamique pour les steps suivantes via GITHUB_ENV
+      - name: Créer une variable dynamique
+        run: |
+          BUILD_DATE=$(date +%Y-%m-%d)
+          echo "BUILD_DATE=$BUILD_DATE" >> "$GITHUB_ENV"
+
+      - name: Utiliser la variable dynamique
+        run: |
+          echo "Date de build générée précédemment : $BUILD_DATE"
