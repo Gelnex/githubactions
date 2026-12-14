@@ -1,0 +1,27 @@
+name: Matrix
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Building project (./build.sh)"
+
+  test:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+        browser: [Chrome, Edge, Firefox]
+    steps:
+      - run: echo "Executing browser test on ${{ matrix.os }} with --browser=${{ matrix.browser }}"
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Uploading release (./uploadRelease.sh)"

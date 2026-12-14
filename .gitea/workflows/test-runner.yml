@@ -1,7 +1,6 @@
 name: Test Gitea Runner
 
 on:
-  push:
   workflow_dispatch:
 
 jobs:
