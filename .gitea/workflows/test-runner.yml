@@ -1,0 +1,19 @@
+name: Test Gitea Runner
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test-runner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print proof and cat README
+        run: |
+          echo "Gitea runner is working!"
+          date -u
+          uname -a
+          cat README.md
